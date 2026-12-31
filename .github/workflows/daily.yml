@@ -1,0 +1,27 @@
+name: Daily Video
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 3 1-31 1-12 0-6"
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get update
+      - run: sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install -r requirements?txt
+      - run: python fix?py
+      - run: python make_video?py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: output/
+      - run: git add progress?json make_video?py
+      - run: GIT_AUTHOR_NAME=vicky GIT_COMMITTER_NAME=vicky GIT_AUTHOR_EMAIL=a@b?c GIT_COMMITTER_EMAIL=a@b?c git commit -m "next city" || echo "no change"
+      - run: git push
